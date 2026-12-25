@@ -10,15 +10,12 @@ export class SolicitarRecuperacionPasswordUseCase {
     private emailService: IEmailService
   ) {}
 
-  async ejecutar(dto: OlvidePasswordDTO): Promise<{ mensaje: string }> {
+  async ejecutar(dto: OlvidePasswordDTO): Promise<void> {
     const emailLimpio = dto.email.trim().toLowerCase();
-    const respuestaGenerica = {
-      mensaje: 'Si el correo está registrado, recibirás un enlace de confirmación en tu bandeja.',
-    };
 
     const usuario = await this.usuarioRepository.buscarPorEmail(emailLimpio);
     if (!usuario || usuario.estaEliminado() || !usuario.estaHabilitado()) {
-      return respuestaGenerica;
+      return;
     }
 
     const token = jwt.sign(
@@ -27,7 +24,10 @@ export class SolicitarRecuperacionPasswordUseCase {
       { expiresIn: '15m' }
     );
 
-    const baseUrl = ENV.APP_URL.replace(/\/+$/, '');
+    let baseUrl = ENV.APP_URL;
+    while (baseUrl.endsWith('/')) {
+      baseUrl = baseUrl.slice(0, -1);
+    }
     const urlConfirmacion = `${baseUrl}/api/auth/confirmar-recuperacion?token=${encodeURIComponent(token)}`;
 
     await this.emailService.enviarSolicitudRecuperacion({
@@ -35,7 +35,5 @@ export class SolicitarRecuperacionPasswordUseCase {
       email: usuario.email,
       urlConfirmacion,
     });
-
-    return respuestaGenerica;
   }
 }

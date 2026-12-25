@@ -10,6 +10,7 @@ import incidenciasRouter from './infrastructure/http/routes/incidencias.routes.j
 import prediccionesRouter from './infrastructure/http/routes/predicciones.routes.js';
 
 export const app = express();
+app.disable('x-powered-by');
 
 app.use(cors());
 app.use(express.json());

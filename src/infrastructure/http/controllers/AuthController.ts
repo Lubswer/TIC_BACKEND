@@ -90,9 +90,11 @@ export class AuthController {
       }
 
       const dto: OlvidePasswordDTO = { email };
-      const resultado = await this.solicitarRecuperacionPasswordUseCase.ejecutar(dto);
+      await this.solicitarRecuperacionPasswordUseCase.ejecutar(dto);
 
-      res.status(200).json(resultado);
+      res.status(200).json({
+        mensaje: 'Si el correo está registrado, recibirás un enlace de confirmación en tu bandeja.',
+      });
     } catch (error: any) {
       res.status(500).json({ error: error.message || 'Error al procesar la solicitud.' });
     }
